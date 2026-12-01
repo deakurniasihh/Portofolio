@@ -14,7 +14,8 @@ The 3D scenes are in `src/components/scenes.js`.
 
 ## Images
 
-Originals live in `asset/photos/`, which is not committed because it holds unblurred grade sheets.
+Originals live in `asset/photos/` and demo videos in `asset/videos/`. The two unblurred grade sheets are
+listed in `.gitignore`, so rebuilding images needs a copy of them.
 After changing a photo, rebuild the web copies:
 
 ```bash

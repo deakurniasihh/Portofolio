@@ -2,5 +2,6 @@ node_modules/
 .cache/
 public/
 design-slides/
-photos/
-asset/
+# grade sheets with other students' names, IDs and scores: never commit
+asset/photos/02_pengalaman-kerja_slide04_02.png
+asset/photos/02_pengalaman-kerja_slide06_06.png
