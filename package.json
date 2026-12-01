@@ -1,0 +1,21 @@
+{
+  "name": "dea-kurniasih-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio of Dea Kurniasih",
+  "scripts": {
+    "develop": "gatsby develop",
+    "start": "gatsby develop",
+    "build": "gatsby build",
+    "serve": "gatsby serve",
+    "clean": "gatsby clean",
+    "test": "node scripts/check.js",
+    "postinstall": "node scripts/fix-wmic.js"
+  },
+  "dependencies": {
+    "gatsby": "^5.15.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.187.0"
+  }
+}
