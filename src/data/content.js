@@ -122,12 +122,14 @@ export const projects = [
   {
     title: "TechCorp Handbook Assistant",
     images: ["techcorp.png"],
+    video: "rag.mp4",
     tags: ["RAG", "LangChain", "Gemini", "ChromaDB", "Gradio"],
     text: "Developed a Retrieval-Augmented Generation (RAG) chatbot using Python, LangChain, Google Gemini, ChromaDB, and Gradio to provide document-grounded answers from TechCorp’s Employee Handbook. Built an end-to-end document ingestion pipeline using PyPDFLoader and RecursiveCharacterTextSplitter for PDF extraction, preprocessing, and semantic chunking, then implemented Gemini Embeddings with ChromaDB for semantic search and relevant context retrieval. Integrated Google Gemini LLM with prompt engineering to generate concise, context-aware responses restricted to retrieved information, helping reduce hallucinations. Designed an interactive Gradio conversational interface with chat history, suggested questions, and real-time query processing to deliver an intuitive employee support experience.",
   },
   {
     title: "LLM Agent Automation",
     images: ["agent.png"],
+    video: "agent.mp4",
     tags: ["n8n", "Gemini", "AI Agent"],
     text: "Developed an LLM-powered AI Agent using n8n and Google Gemini to automate conversational interactions and handle user queries through an intelligent workflow. Integrated conversational memory to maintain context across interactions and connected Google Sheets as an external tool for dynamic retrieval of structured data. Designed an automated agent workflow combining LLM, memory, and external tools to generate context-aware, data-driven responses and improve conversational continuity.",
   },
@@ -146,6 +148,7 @@ export const projects = [
   {
     title: "LLM Chatbot",
     images: ["chatbot.png"],
+    video: "chatbot.mp4",
     tags: ["LlamaIndex", "Zephyr-7B", "LlamaCPP", "Gradio"],
     text: "Developed an AI-powered conversational chatbot using Python and Natural Language Processing (NLP), integrating LlamaIndex with the Zephyr-7B-beta LLM in GGUF format through LlamaCPP for local inference. Adapted the implementation in Google Colab to maintain compatibility with the required libraries and model environment, and built an interactive Gradio interface for user interaction. Demonstrated the capability of the Zephyr-7B model to process user prompts and generate context-aware responses.",
   },

@@ -7,6 +7,7 @@ import {
 import { logos, lines } from "../data/icons"
 
 const img = name => withPrefix(`/img/${name}`)
+const video = name => withPrefix(`/video/${name}`)
 const nav = ["About", "Experience", "Skills", "Projects", "Certificates", "Contact"]
 const certificateCount = certificates.reduce((n, g) => n + g.items.length, 0)
 
@@ -82,86 +83,42 @@ function SkillBalls() {
   )
 }
 
-// Project screenshots that swing in 3D and cycle when there is more than one.
-function Slides({ images, order }) {
-  const [index, setIndex] = React.useState(0)
+// Muted demo clip: plays while it is on screen, pauses when scrolled away.
+function Clip({ name, poster }) {
+  const ref = React.useRef(null)
 
   React.useEffect(() => {
-    if (images.length < 2 || reducedMotion()) return
-    const timer = setInterval(() => setIndex(i => (i + 1) % images.length), 2600 + (order % 3) * 400)
-    return () => clearInterval(timer)
-  }, [images, order])
+    const clip = ref.current
+    clip.muted = true
+    if (reducedMotion()) return
+    const watch = new IntersectionObserver(([e]) => (e.isIntersecting ? clip.play().catch(() => {}) : clip.pause()), { threshold: 0.4 })
+    watch.observe(clip)
+    return () => watch.disconnect()
+  }, [])
 
+  return <video ref={ref} src={video(name)} poster={poster} muted loop playsInline preload="none" />
+}
+
+// A project's demo video, or all of its screenshots side by side in one frame.
+function Slides({ project }) {
+  const { images } = project
+  const cols = Math.min(images.length, 3)
+  if (project.video) return <Clip name={project.video} poster={img(images[0])} />
   return (
-    <>
-      <span className="slides" style={{ "--delay": `${order * -0.9}s` }}>
-        {images.map((name, i) => <img key={name} src={img(name)} alt="" loading="lazy" className={i === index ? "on" : ""} />)}
-      </span>
-      {images.length > 1 && (
-        <span className="dots" aria-hidden="true">
-          {images.map((name, i) => <i key={name} className={i === index ? "on" : ""} />)}
-        </span>
-      )}
-    </>
+    <span className="slides" style={{ "--cols": cols, "--rows": Math.ceil(images.length / cols) }}>
+      {images.map(name => <img key={name} src={img(name)} alt="" loading="lazy" />)}
+    </span>
   )
 }
 
-// Rotating 3D ring of photos, used when there are enough to close the circle.
-function Carousel({ photos, title, onOpen }) {
-  const [turn, setTurn] = React.useState(0)
-  const [paused, setPaused] = React.useState(false)
-  const count = photos.length
-  const front = ((turn % count) + count) % count
-
-  React.useEffect(() => {
-    if (paused || reducedMotion()) return
-    const timer = setInterval(() => setTurn(t => t + 1), 3000)
-    return () => clearInterval(timer)
-  }, [paused])
-
-  return (
-    <div
-      className="carousel"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <div className="stage">
-        <div className="orbit" style={{ "--turn": turn, "--step": `${360 / count}deg`, "--depth": 0.5 / Math.tan(Math.PI / count) }}>
-          {photos.map((photo, i) => (
-            <button
-              type="button"
-              key={photo}
-              style={{ "--i": i }}
-              tabIndex={i === front ? 0 : -1}
-              aria-hidden={i !== front}
-              onClick={() => (i === front ? onOpen({ title, images: [photo] }) : setTurn(turn + i - front))}
-            >
-              <img src={img(photo)} alt={`${title}, ${i + 1} of ${count}`} loading="lazy" />
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="controls">
-        <button type="button" onClick={() => setTurn(turn - 1)} aria-label="Previous photo">←</button>
-        <span>{front + 1} / {count}</span>
-        <button type="button" onClick={() => setTurn(turn + 1)} aria-label="Next photo">→</button>
-      </div>
-    </div>
-  )
-}
-
-// Fanned, tilted photo cards that face the viewer on hover.
+// Photo cards in a straight row.
 function Gallery({ photos, title, onOpen }) {
-  if (photos.length > 4) return <Carousel photos={photos} title={title} onOpen={onOpen} />
   return (
-    <div className="fan">
+    <div className={photos.length > 4 ? "fan many" : "fan"}>
       {photos.map((photo, i) => (
         <button
           type="button"
           key={photo}
-          style={{ "--turn": i - (photos.length - 1) / 2 }}
           onClick={() => onOpen({ title, images: [photo] })}
         >
           <img src={img(photo)} alt={`${title}, ${i + 1} of ${photos.length}`} loading="lazy" />
@@ -368,10 +325,10 @@ export default function Home() {
 
         <Section id="projects" eyebrow="My work" title="Projects">
           <div className="grid projects">
-            {projects.map((p, order) => (
-              <article className="project tilt reveal" key={p.title} {...tilt}>
-                <button type="button" className="shot" onClick={() => open(p)} aria-label={`Details: ${p.title}`}>
-                  <Slides images={p.images} order={order} />
+            {projects.map(p => (
+              <article className="project reveal" key={p.title}>
+                <button type="button" className={p.video ? "shot clip" : "shot"} onClick={() => open(p)} aria-label={`Details: ${p.title}`}>
+                  <Slides project={p} />
                 </button>
                 <h3>{p.title}</h3>
                 <p className="clamp">{p.text}</p>
