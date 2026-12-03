@@ -114,7 +114,7 @@ function Slides({ project }) {
 // Photo cards in a straight row.
 function Gallery({ photos, title, onOpen }) {
   return (
-    <div className={photos.length > 4 ? "fan many" : "fan"}>
+    <div className={photos.length > 4 ? "fan many" : "fan"} style={{ "--cols": photos.length === 4 ? 2 : Math.min(photos.length, 3) }}>
       {photos.map((photo, i) => (
         <button
           type="button"
@@ -159,13 +159,47 @@ function VideoPortrait() {
   )
 }
 
+function ThemeToggle() {
+  const [light, setLight] = React.useState(false)
+
+  // gatsby-ssr.js has already set the theme on <html> before first paint.
+  React.useEffect(() => setLight(document.documentElement.dataset.theme === "light"), [])
+
+  const toggle = () => {
+    const theme = light ? "dark" : "light"
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem("theme", theme)
+    } catch {
+      // storage blocked: the choice lasts until reload
+    }
+    setLight(!light)
+  }
+
+  return (
+    <button type="button" className="theme" onClick={toggle} aria-label={light ? "Switch to dark mode" : "Switch to light mode"}>
+      <span aria-hidden="true">{light ? "☾" : "☀"}</span>
+    </button>
+  )
+}
+
+const contacts = [
+  ["Email", profile.email, `mailto:${profile.email}`, "M4 6h16v12H4z M4 7l8 6 8-6"],
+  ["WhatsApp", profile.phone, profile.whatsapp, "M4 20l1.3-4A8 8 0 1 1 8 18.7z M9 9c0 3.5 2.500 6 6 6l1-1.500-2-1-1 .800c-1-.400-1.900-1.300-2.300-2.300l.800-1-1-2z"],
+  ["LinkedIn", "View profile", profile.linkedin, "M6 10v8 M6 6v.100 M11 18v-8 M11 13c0-4 7-4 7 0v5"],
+  ["GitHub", "View code", profile.github, "M9 7l-5 5 5 5 M15 7l5 5-5 5"],
+]
+
 function Navbar() {
   const [open, setOpen] = React.useState(false)
   const [active, setActive] = React.useState("")
   const [scrolled, setScrolled] = React.useState(false)
 
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20)
+      if (window.scrollY < window.innerHeight / 2) setActive("")
+    }
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     const spy = new IntersectionObserver(
@@ -182,6 +216,7 @@ function Navbar() {
   return (
     <header className={`topbar${scrolled || open ? " solid" : ""}`}>
       <a href="#top" className="logo"><b>DK</b><span>{profile.name}</span></a>
+      <ThemeToggle />
       <button type="button" className="burger" aria-expanded={open} aria-controls="menu" aria-label="Menu" onClick={() => setOpen(!open)}>
         {open ? "✕" : "☰"}
       </button>
@@ -261,7 +296,6 @@ export default function Home() {
             </dl>
           </div>
           <Canvas3D scene="core" className="core-view" label="Rotating 3D AI core: Artificial Intelligence, Machine Learning, Deep Learning, Generative AI. Drag to turn it." />
-          <a href="#about" className="mouse" aria-label="Scroll to About"><i /></a>
         </div>
 
         <Section id="about" eyebrow="Introduction" title="Overview">
@@ -273,7 +307,7 @@ export default function Home() {
             {services.map(([icon, title, text]) => (
               <article className="ring tilt reveal" key={title} {...tilt}>
                 <div>
-                  <span className="icon" aria-hidden="true">{icon}</span>
+                  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </div>
@@ -362,14 +396,18 @@ export default function Home() {
           <div className="contact">
             <div className="card">
               <ContactForm />
-              <p className="links">
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                <a href={profile.whatsapp} target="_blank" rel="noreferrer">WhatsApp {profile.phone}</a>
-                <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-                <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-              </p>
+              <ul className="links">
+                {contacts.map(([name, value, href, icon]) => (
+                  <li key={name}>
+                    <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+                      <span><small>{name}</small>{value}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <Canvas3D scene="robot" className="globe" label="3D AI robot. It looks toward your pointer; drag to turn it." />
+            <Canvas3D scene="chip" className="globe" label="3D AI processor chip with data flowing into it. Drag to turn it." />
           </div>
         </Section>
       </main>
@@ -379,13 +417,17 @@ export default function Home() {
         <a href="#top">Back to top ↑</a>
       </footer>
 
-      <dialog ref={dialog} className="detail" aria-label={detail?.title}>
+      <dialog ref={dialog} className="detail" aria-label={detail?.title} onClose={() => setDetail(null)}>
         {detail && (
           <div>
             <button type="button" className="close" onClick={close} aria-label="Close">✕</button>
-            <div className={detail.images.length > 1 ? "shots many" : "shots"}>
-              {detail.images.map(name => <img key={name} src={img(name)} alt={detail.title} />)}
-            </div>
+            {detail.video
+              ? <video src={video(detail.video)} poster={img(detail.images[0])} controls autoPlay={!reducedMotion()} muted loop playsInline />
+              : (
+                <div className={detail.images.length > 1 ? "shots many" : "shots"}>
+                  {detail.images.map(name => <img key={name} src={img(name)} alt={detail.title} />)}
+                </div>
+              )}
             <h3>{detail.title}</h3>
             {detail.tags && <Tags items={detail.tags} />}
             {detail.text && <p>{detail.text}</p>}

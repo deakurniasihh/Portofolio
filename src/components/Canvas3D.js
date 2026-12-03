@@ -7,11 +7,21 @@ export default function Canvas3D({ scene, className, label, children, ...rest })
   React.useEffect(() => {
     let cleanup
     let gone = false
+    let themes
     import("./scenes").then(({ mount }) => {
-      if (!gone) cleanup = mount(ref.current, scene)
+      if (gone) return
+      cleanup = mount(ref.current, scene)
+      // these two pick their colours when built, so rebuild them when the theme changes
+      if (scene !== "core" && scene !== "balls") return
+      themes = new MutationObserver(() => {
+        cleanup()
+        cleanup = mount(ref.current, scene)
+      })
+      themes.observe(document.documentElement, { attributeFilter: ["data-theme"] })
     })
     return () => {
       gone = true
+      themes?.disconnect()
       cleanup?.()
     }
   }, [scene])

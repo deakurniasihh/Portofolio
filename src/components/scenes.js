@@ -11,6 +11,8 @@ const MINT = 0x5eead4
 const SILVER = 0xd5dde5
 const ICE = 0xa5d8ff
 
+const isLight = () => document.documentElement.dataset.theme === "light"
+
 const glow = color => new THREE.MeshBasicMaterial({ color })
 
 function add(parent, geometry, material, [x = 0, y = 0, z = 0] = []) {
@@ -57,14 +59,15 @@ function pointCloud(positions, colors, size, opacity) {
 
 function label(text) {
   const { ctx, texture } = canvasTexture(480, 88)
-  ctx.fillStyle = "rgba(6, 32, 26, 0.9)"
-  ctx.strokeStyle = "#d5dde5"
+  const light = isLight()
+  ctx.fillStyle = light ? "rgba(255, 255, 255, 0.96)" : "rgba(6, 32, 26, 0.9)"
+  ctx.strokeStyle = light ? "#10b981" : "#d5dde5"
   ctx.lineWidth = 3
   ctx.beginPath()
   ctx.roundRect?.(4, 4, 472, 80, 40)
   ctx.fill()
   ctx.stroke()
-  ctx.fillStyle = "#f2fbf7"
+  ctx.fillStyle = light ? "#0a1f19" : "#f2fbf7"
   ctx.font = "600 36px Inter, system-ui, sans-serif"
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
@@ -109,6 +112,9 @@ function dragRotation(host) {
 
 // Hero: an "AI core" - gold crystal inside a breathing particle sphere and neural network.
 export function core(host, renderer) {
+  const light = isLight()
+  const metal = light ? 0x94a3b8 : SILVER
+  const accent = light ? 0x059669 : MINT
   const scene = new THREE.Scene()
   scene.environment = studio(renderer)
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
@@ -124,24 +130,24 @@ export function core(host, renderer) {
   gradient.addColorStop(1, "rgba(16, 185, 129, 0)")
   halo.ctx.fillStyle = gradient
   halo.ctx.fillRect(0, 0, 256, 256)
-  const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo.texture, depthWrite: false, blending: THREE.AdditiveBlending }))
+  const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo.texture, depthWrite: false, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending }))
   aura.scale.set(7, 7, 1)
   scene.add(aura)
 
   // Crystal
   const crystal = add(world, new THREE.IcosahedronGeometry(0.85, 0), new THREE.MeshStandardMaterial({
-    color: SILVER, metalness: 0.95, roughness: 0.18, flatShading: true,
+    color: light ? 0x6ee7b7 : SILVER, metalness: light ? 0.55 : 0.95, roughness: 0.18, flatShading: true,
   }))
   const cage = add(world, new THREE.IcosahedronGeometry(1.2, 1),
-    new THREE.MeshBasicMaterial({ color: MINT, wireframe: true, transparent: true, opacity: 0.22 }))
+    new THREE.MeshBasicMaterial({ color: accent, wireframe: true, transparent: true, opacity: 0.22 }))
 
   // Breathing particle shell
   const base = spherePoints(1500)
   const positions = new Float32Array(base.length * 3)
   const colors = new Float32Array(base.length * 3)
-  const low = new THREE.Color(EMERALD)
-  const mid = new THREE.Color(MINT)
-  const high = new THREE.Color(SILVER)
+  const low = new THREE.Color(light ? 0x047857 : EMERALD)
+  const mid = new THREE.Color(light ? 0x10b981 : MINT)
+  const high = new THREE.Color(light ? 0x0ea5e9 : SILVER)
   const mixed = new THREE.Color()
   base.forEach((p, i) => {
     if (p.y < 0) mixed.lerpColors(low, mid, p.y + 1)
@@ -171,17 +177,17 @@ export function core(host, renderer) {
   world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges.flat()),
     new THREE.LineBasicMaterial({ color: EMERALD, transparent: true, opacity: 0.3 })))
   const dot = new THREE.SphereGeometry(0.035, 10, 8)
-  nodes.forEach(p => add(world, dot, glow(MINT), [p.x, p.y, p.z]))
+  nodes.forEach(p => add(world, dot, glow(accent), [p.x, p.y, p.z]))
 
   // Signals travelling along the network
   const pulses = Array.from({ length: 22 }, (_, i) => ({
-    mesh: add(world, new THREE.SphereGeometry(0.05, 10, 8), glow(i % 3 ? SILVER : ICE)),
+    mesh: add(world, new THREE.SphereGeometry(0.05, 10, 8), glow(i % 3 ? metal : light ? 0x0284c7 : ICE)),
     edge: edges[(i * 29) % edges.length],
     offset: i / 22,
   }))
 
   // Gyroscope rings
-  const rings = [[2.5, SILVER], [2.75, EMERALD], [3, SILVER]].map(([radius, color], i) => {
+  const rings = [[2.5, metal], [2.75, EMERALD], [3, metal]].map(([radius, color], i) => {
     const ring = add(scene, new THREE.TorusGeometry(radius, 0.012, 8, 180),
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 }))
     ring.rotation.set(1.1 + i * 0.5, i * 0.7, 0)
@@ -232,78 +238,60 @@ export function core(host, renderer) {
   }
 }
 
-// A friendly AI robot that looks toward the pointer.
-export function robot(host, renderer) {
+// An AI processor on a circuit board: data pulses run into the chip, which tilts toward the pointer.
+export function chip(host, renderer) {
   const scene = new THREE.Scene()
   scene.environment = studio(renderer)
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
-  const bot = new THREE.Group()
-  scene.add(bot)
+  const board = new THREE.Group()
+  scene.add(board)
   const controls = dragRotation(host)
 
   const silver = new THREE.MeshStandardMaterial({ color: SILVER, metalness: 0.92, roughness: 0.22 })
-  const dark = new THREE.MeshStandardMaterial({ color: 0x04201a, metalness: 0.6, roughness: 0.12 })
-  const sphere = new THREE.SphereGeometry(1, 48, 32)
+  const dark = new THREE.MeshStandardMaterial({ color: 0x06231c, metalness: 0.6, roughness: 0.3 })
 
-  const head = new THREE.Group()
-  bot.add(head)
-  add(head, new RoundedBoxGeometry(2.2, 1.7, 1.7, 8, 0.7), silver)
-  add(head, sphere, dark, [0, -0.02, 0.7]).scale.set(0.93, 0.6, 0.3)
-  const eyes = [-0.33, 0.33].map(x => {
-    const eye = add(head, sphere, glow(MINT), [x, 0.08, 0.99])
-    eye.scale.set(0.13, 0.17, 0.05)
-    return eye
-  })
-  add(head, new THREE.TorusGeometry(0.17, 0.025, 8, 32, Math.PI), glow(MINT), [0, -0.2, 1.0]).rotation.z = Math.PI
-  for (const side of [-1, 1]) {
-    add(head, new THREE.CylinderGeometry(0.38, 0.38, 0.22, 32), silver, [side * 1.17, 0, 0]).rotation.z = Math.PI / 2
-    add(head, new THREE.TorusGeometry(0.24, 0.035, 8, 32), glow(EMERALD), [side * 1.29, 0, 0]).rotation.y = Math.PI / 2
-  }
-  add(head, new THREE.CylinderGeometry(0.04, 0.04, 0.45, 12), silver, [0, 1.05, 0])
-  const beacon = add(head, new THREE.SphereGeometry(0.13, 24, 16), glow(MINT), [0, 1.35, 0])
+  add(board, new RoundedBoxGeometry(2.6, 0.3, 2.6, 4, 0.1), silver)
+  add(board, new RoundedBoxGeometry(2.2, 0.3, 2.2, 4, 0.1), dark, [0, 0.14, 0])
 
-  add(bot, new THREE.CylinderGeometry(0.28, 0.36, 0.3, 24), dark, [0, -0.98, 0])
-  add(bot, sphere, silver, [0, -1.82, 0]).scale.set(0.95, 0.82, 0.7)
+  const face = canvasTexture(512, 512)
+  const ctx = face.ctx
+  ctx.strokeStyle = ctx.fillStyle = "#5eead4"
+  ctx.lineWidth = 8
+  ctx.strokeRect(40, 40, 432, 432)
+  ctx.font = "800 220px Sora, system-ui, sans-serif"
+  ctx.textAlign = "center"
+  ctx.textBaseline = "middle"
+  ctx.shadowColor = "#10b981"
+  ctx.shadowBlur = 40
+  ctx.fillText("AI", 256, 270)
+  add(board, new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: face.texture, transparent: true }), [0, 0.3, 0])
+    .rotation.x = -Math.PI / 2
 
-  const badge = canvasTexture(256, 256)
-  badge.ctx.fillStyle = "#04201a"
-  badge.ctx.beginPath()
-  badge.ctx.arc(128, 128, 118, 0, Math.PI * 2)
-  badge.ctx.fill()
-  badge.ctx.strokeStyle = badge.ctx.fillStyle = "#5eead4"
-  badge.ctx.lineWidth = 12
-  badge.ctx.stroke()
-  badge.ctx.font = "800 116px Sora, system-ui, sans-serif"
-  badge.ctx.textAlign = "center"
-  badge.ctx.textBaseline = "middle"
-  badge.ctx.fillText("AI", 128, 136)
-  add(bot, new THREE.CircleGeometry(0.38, 48), new THREE.MeshBasicMaterial({ map: badge.texture, transparent: true }), [0, -1.72, 0.73])
-
-  const arms = [-1, 1].map(side => {
+  // Pins, bent circuit traces and the pulses that run along them, repeated on all four sides
+  const pin = new THREE.BoxGeometry(0.09, 0.07, 0.34)
+  const node = new THREE.SphereGeometry(0.07, 16, 12)
+  const pulse = new THREE.SphereGeometry(0.055, 12, 8)
+  const trace = new THREE.LineBasicMaterial({ color: EMERALD })
+  const pulses = []
+  for (let side = 0; side < 4; side++) {
     const arm = new THREE.Group()
-    arm.position.set(side * 1.3, -1.7, 0)
-    add(arm, new THREE.CapsuleGeometry(0.17, 0.55, 8, 20), silver).rotation.z = side * 0.4
-    add(arm, new THREE.SphereGeometry(0.2, 24, 16), dark, [side * 0.24, -0.58, 0])
-    bot.add(arm)
-    return arm
-  })
+    arm.rotation.y = (side * Math.PI) / 2
+    board.add(arm)
+    for (let i = -3; i <= 3; i++) {
+      add(arm, pin, silver, [i * 0.3, -0.04, 1.45])
+      if (i % 2 === 0) continue
+      const length = Math.abs(i) === 1 ? 2.9 : 2.4
+      const path = [[i * 0.3, 1.6], [i * 0.3, 1.9], [i * 0.5, 2.2], [i * 0.5, length]]
+        .map(([x, z]) => new THREE.Vector3(x, -0.1, z))
+      arm.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), trace))
+      add(arm, node, glow(EMERALD), path[3].toArray())
+      pulses.push({ mesh: add(arm, pulse, glow(MINT)), path, offset: (pulses.length * 0.37) % 1 })
+    }
+  }
 
-  // Hologram base
-  const rings = [[1.35, MINT, -2.95], [1.75, SILVER, -3.05], [2.15, EMERALD, -3.15]].map(([r, color, y]) => {
-    const ring = add(scene, new THREE.TorusGeometry(r, 0.018, 8, 120),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75 }), [0, y, 0])
-    ring.rotation.x = Math.PI / 2
-    return ring
-  })
-
-  // Orbiting data cubes
-  const cube = new THREE.BoxGeometry(0.17, 0.17, 0.17)
-  const cubes = Array.from({ length: 10 }, (_, i) =>
-    add(scene, cube, new THREE.MeshBasicMaterial({ color: [MINT, SILVER, ICE][i % 3], wireframe: i % 2 === 0 })))
-
-  scene.add(new THREE.HemisphereLight(0xd1fae5, 0x052e24, 0.8))
-  const key = new THREE.DirectionalLight(0xffffff, 1.4)
-  key.position.set(3, 4, 5)
+  scene.add(new THREE.HemisphereLight(0xd1fae5, 0x052e24, 0.9))
+  const key = new THREE.DirectionalLight(0xffffff, 1.5)
+  key.position.set(3, 6, 4)
   scene.add(key)
 
   const look = { x: 0, y: 0 }
@@ -318,22 +306,18 @@ export function robot(host, renderer) {
     scene,
     camera,
     resize() {
-      camera.position.set(0, -0.4, 11.2 * Math.max(1, 1 / camera.aspect))
-      camera.lookAt(0, -0.95, 0)
+      camera.position.set(0, 7.4, 8.6).multiplyScalar(Math.max(1, 1.05 / camera.aspect))
+      camera.lookAt(0, -0.2, 0)
     },
     update(t) {
-      bot.position.y = Math.sin(t * 1.4) * 0.12
-      bot.rotation.y = controls.drag
-      head.rotation.y += (look.x * 1.2 - head.rotation.y) * 0.08
-      head.rotation.x += (look.y * 0.6 - head.rotation.x) * 0.08
-      eyes.forEach(eye => { eye.scale.y = t % 3.5 > 3.35 ? 0.02 : 0.17 })
-      beacon.scale.setScalar(1 + Math.sin(t * 4) * 0.2)
-      arms.forEach((arm, i) => { arm.position.y = -1.7 + Math.sin(t * 1.4 + i * 2) * 0.1 })
-      rings.forEach((ring, i) => ring.scale.setScalar(1 + Math.sin(t * 2 - i) * 0.04))
-      cubes.forEach((c, i) => {
-        const a = t * 0.35 + (i / cubes.length) * Math.PI * 2
-        c.position.set(Math.cos(a) * 2.4, -0.6 + Math.sin(a * 3 + i) * 0.9, Math.sin(a) * 1.6)
-        c.rotation.set(t + i, t * 0.7, 0)
+      board.position.y = Math.sin(t * 1.2) * 0.12
+      board.rotation.y = Math.PI / 4 + Math.sin(t * 0.3) * 0.35 + controls.drag + look.x * 0.6
+      board.rotation.x += (look.y * 0.35 - board.rotation.x) * 0.08
+      // from the far end of each trace toward the chip
+      pulses.forEach(({ mesh, path, offset }) => {
+        const step = (1 - ((t * 0.5 + offset) % 1)) * (path.length - 1)
+        const i = Math.min(Math.floor(step), path.length - 2)
+        mesh.position.lerpVectors(path[i], path[i + 1], step - i)
       })
     },
     dispose() {
@@ -410,10 +394,10 @@ export function balls(host, renderer) {
         map: logoTexture(name), transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -5,
       }))
     ball.add(decal)
-    scene.add(ball, new THREE.HemisphereLight(0xffffff, 0x1d6b55, 2))
+    scene.add(ball, new THREE.HemisphereLight(0xffffff, isLight() ? 0xc3ced9 : 0x1d6b55, isLight() ? 2.5 : 2))
     const key = new THREE.DirectionalLight(0xffffff, 1)
     key.position.set(1, 2, 3)
-    const rim = new THREE.DirectionalLight(EMERALD, 1.1)
+    const rim = new THREE.DirectionalLight(EMERALD, isLight() ? 0.25 : 1.1)
     rim.position.set(-2, -1.5, 0.8)
     scene.add(key, rim)
     return { scene, ball, born: 0, grow: 1 }
@@ -621,7 +605,7 @@ export function mount(host, name) {
   host.appendChild(renderer.domElement)
   host.classList.add("has-3d")
 
-  const { scene, camera, update, render, resize, dispose } = { core, robot, stars, balls, portrait }[name](host, renderer)
+  const { scene, camera, update, render, resize, dispose } = { core, chip, stars, balls, portrait }[name](host, renderer)
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   let frame = 0
 
@@ -679,6 +663,7 @@ export function mount(host, name) {
     })
     scene?.environment?.dispose()
     renderer.dispose()
+    renderer.forceContextLoss()
     renderer.domElement.remove()
   }
 }

@@ -21,8 +21,13 @@ export const experience = [
     role: "IT System Development Intern (AI & Machine Learning)",
     company: "PT Merak Chemicals Indonesia",
     photos: ["merak-1.jpg", "merak-2.jpg", "merak-3.jpg", "merak-4.jpg", "merak-5.jpg", "merak-6.jpg"],
-    // The Canva slide repeats the lab assistant bullets here; add the real ones.
-    points: [],
+    points: [
+      "Led the Early Detection project as Project Manager, coordinating with the Business Owner, Process Supervisor, Maintenance Manager, and Instrument Manager.",
+      "Trained the AI model for the Early Detection project as AI Trainer, in collaboration with cross-functional stakeholders.",
+      "Developed the front-end interface of the Chatbot project and evaluated the chatbot’s performance.",
+      "Built the front end for the Data Updating project.",
+      "Performed data labelling for the PlantView project as Labelling Engineer.",
+    ],
   },
   {
     role: "Machine Learning Laboratory Assistant",
@@ -197,11 +202,19 @@ const cert = (title, ...numbers) => ({
 
 export const certificates = [
   {
+    group: "Awards",
+    items: [
+      { title: "2nd Place — English Storytelling, 104th Milad Muhammadiyah", images: ["award-storytelling.jpg"] },
+      { title: "3rd Place — Quiz Competition (Cerdas Cermat), LOSANIARA 2016", images: ["award-quiz.jpg"] },
+    ],
+  },
+  {
     group: "Work",
     items: [
       cert("MSIB Internship Participation", 1),
       cert("MSIB Batch 6 — Vetencode", 2),
       cert("Basic Programming Lab Assistant", 3),
+      { title: "Machine Learning Lab Assistant", images: ["cert-ml-lab.png"] },
     ],
   },
   {
@@ -234,8 +247,8 @@ export const certificates = [
 ]
 
 export const services = [
-  ["🧠", "AI & Machine Learning", "NLP, computer vision and predictive modeling."],
-  ["⚙️", "Back-End Development", "RESTful APIs, database management and system integration."],
-  ["💻", "Web Development", "React.js, Laravel, CodeIgniter 3, HTML and CSS."],
-  ["📡", "IoT Integration", "ESP32 sensors connected to web and mobile apps."],
+  ["M12 5a3 3 0 0 0-6 .5A3 3 0 0 0 4 11a3 3 0 0 0 2 5 3 3 0 0 0 6 1z M12 5a3 3 0 0 1 6 .5A3 3 0 0 1 20 11a3 3 0 0 1-2 5 3 3 0 0 1-6 1z", "AI & Machine Learning", "NLP, computer vision and predictive modeling."],
+  ["M4 4h16v6H4z M4 14h16v6H4z M8 7h.1 M8 17h.1", "Back-End Development", "RESTful APIs, database management and system integration."],
+  ["M5 5h14v10H5z M2 19h20", "Web Development", "React.js, Laravel, CodeIgniter 3, HTML and CSS."],
+  ["M8 8h8v8H8z M10 4v4 M14 4v4 M10 16v4 M14 16v4 M4 10h4 M4 14h4 M16 10h4 M16 14h4", "IoT Integration", "ESP32 sensors connected to web and mobile apps."],
 ]

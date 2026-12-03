@@ -91,4 +91,46 @@ for ($i = 0; $i -lt $merak.Count; $i++) {
   $small.Save((Join-Path $out "merak-$($i + 1).jpg"), $jpeg, $quality)
   $small.Dispose(); $image.Dispose()
 }
+# Award scans: shrink to web size.
+foreach ($pair in @(@("award-storytelling.jpg", "StoryTelling.jpg"), @("award-quiz.jpg", "Cerdas Cermat.jpg"))) {
+  $image = [System.Drawing.Image]::FromFile((Find-Source $pair[1]))
+  $small = Resize-Image $image 1400
+  $small.Save((Join-Path $out $pair[0]), $jpeg, $quality)
+  $small.Dispose(); $image.Dispose()
+}
+# Lab assistant certificate (exported from PDF).
+$image = [System.Drawing.Image]::FromFile((Find-Source "*Laboratory Assistant.png"))
+$small = Resize-Image $image 1400
+$small.Save((Join-Path $out "cert-ml-lab.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+$small.Dispose(); $image.Dispose()
+
+# Slide exports carry a see-through drop shadow, which shows as a pale stripe: trim it off.
+function Test-Solid($bitmap, $x, $y, $dx, $dy, $length) {
+  $solid = 0
+  foreach ($i in 0..19) {
+    $at = [int](($length - 1) * (0.05 + 0.9 * $i / 19))
+    if ($bitmap.GetPixel($x + $dx * $at, $y + $dy * $at).A -ge 250) { $solid++ }
+  }
+  $solid -ge 14
+}
+foreach ($file in Get-ChildItem $out -Filter *.png | Where-Object { $_.Name -match "^(org|cert)-" }) {
+  $loaded = [System.Drawing.Image]::FromFile($file.FullName)
+  $bitmap = New-Object System.Drawing.Bitmap $loaded
+  $loaded.Dispose()
+  $left = 0; $top = 0; $right = $bitmap.Width - 1; $bottom = $bitmap.Height - 1
+  while ($left -lt $right -and -not (Test-Solid $bitmap $left 0 0 1 $bitmap.Height)) { $left++ }
+  while ($right -gt $left -and -not (Test-Solid $bitmap $right 0 0 1 $bitmap.Height)) { $right-- }
+  while ($top -lt $bottom -and -not (Test-Solid $bitmap 0 $top 1 0 $bitmap.Width)) { $top++ }
+  while ($bottom -gt $top -and -not (Test-Solid $bitmap 0 $bottom 1 0 $bitmap.Width)) { $bottom-- }
+  $width = $right - $left + 1; $height = $bottom - $top + 1
+  # a large cut would mean real transparency, not a shadow: leave those alone
+  if (($width -lt $bitmap.Width -or $height -lt $bitmap.Height) -and $width -ge 0.85 * $bitmap.Width -and $height -ge 0.85 * $bitmap.Height) {
+    $area = New-Object System.Drawing.Rectangle $left, $top, $width, $height
+    $cut = $bitmap.Clone($area, $bitmap.PixelFormat)
+    $bitmap.Dispose()
+    $cut.Save($file.FullName, [System.Drawing.Imaging.ImageFormat]::Png)
+    $cut.Dispose()
+    Write-Host "trimmed $($file.Name) to ${width}x$height"
+  } else { $bitmap.Dispose() }
+}
 Write-Host "Images written to $out"
