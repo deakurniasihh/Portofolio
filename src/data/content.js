@@ -22,11 +22,11 @@ export const experience = [
     company: "PT Merak Chemicals Indonesia",
     photos: ["merak-1.jpg", "merak-2.jpg", "merak-3.jpg", "merak-4.jpg", "merak-5.jpg", "merak-6.jpg"],
     points: [
-      "Led the Early Detection project as Project Manager, coordinating with the Business Owner, Process Supervisor, Maintenance Manager, and Instrument Manager.",
-      "Trained the AI model for the Early Detection project as AI Trainer, in collaboration with cross-functional stakeholders.",
-      "Developed the front-end interface of the Chatbot project and evaluated the chatbot’s performance.",
-      "Built the front end for the Data Updating project.",
-      "Performed data labelling for the PlantView project as Labelling Engineer.",
+      "Led the Early Detection project as Project Manager, an AI-based early warning system that identifies signs of equipment abnormality from plant process data before they lead to failure, coordinating with the business owners (Maintenance Manager and Process Supervisor) and the Instrument Manager to define requirements, align priorities, and keep delivery on schedule.",
+      "Trained the AI model for the Early Detection project, working closely with maintenance, process, and instrumentation teams to translate their operational knowledge into labels and thresholds for the model.",
+      "Developed the front end of an internal AI chatbot that helps employees find information through natural conversation, and evaluated its responses for accuracy and relevance to guide further improvements.",
+      "Built the front end of the Data Updating application, a web-based tool that allows users to update operational data through a structured interface, replacing manual updates and keeping records accurate and current.",
+      "Performed data labelling for PlantView, a computer vision project for visual plant monitoring, preparing the training dataset used to develop its detection model.",
     ],
   },
   {
