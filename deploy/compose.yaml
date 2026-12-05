@@ -1,0 +1,14 @@
+# Serves the Gatsby build at ~/apps/dea-porto/public; the CI deploy job rsyncs new builds into it.
+services:
+  web:
+    image: nginx:alpine
+    container_name: dea-porto
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:80"
+      - "100.122.172.47:3002:80"
+    volumes:
+      - ./public:/usr/share/nginx/html:ro
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
