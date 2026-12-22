@@ -126,6 +126,30 @@ export const strengths = [
 
 export const projects = [
   {
+    title: "Chatbot HRDX",
+    images: ["hrdx-1.png", "hrdx-2.png"],
+    tags: ["Flask", "Claude", "RAG", "PostgreSQL", "Neo4j", "ChromaDB"],
+    text: "Developed Chatbot HRDX, an AI-powered HR assistant built into the HR Dashboard that lets employees ask about HR policies, personal employee data, and organizational structure in natural language. Built the frontend as a Flask/Jinja chat widget launched from a floating icon, with real-time streamed answers, source citations, and thumbs-up/down feedback. Engineered the backend as a Python Flask API with an LLM orchestrator (Claude Haiku via OpenRouter) that uses tool calling to retrieve data from PostgreSQL (employee master data), Neo4j (reporting lines and org structure), and ChromaDB (RAG vector search over HR documents). OpenRouter was used to access the model because it could not be integrated through a Microsoft account and required a Google account. Implemented layered security, including login with role-based access restricted to authorized companies, rate limiting (20 questions/hour), input length limits, prompt-injection detection, PII masking, hiding of internal document numbers, and full audit logging of every conversation. Evaluated the reliability of responses from a closed-source (Claude) and an open-source (Qwen) model through 748 test cases.",
+  },
+  {
+    title: "Early Detection",
+    images: ["early-detection-1.png"],
+    tags: ["React", "TypeScript", "Node.js", "PostgreSQL", "Anomaly Detection"],
+    text: "Developed the Early Detection Dashboard, a web app for early anomaly detection on plant equipment that shows the risk results of three detection models side by side, so engineers can spot drift and failure precursors before they reach the DCS alarm limits. Built the frontend in React, TypeScript, Vite, Tailwind CSS and shadcn/ui with Plotly charts: a per-equipment dashboard (daily risk score, status, open anomalies per tag), a comparison view with one chart per tag for each model or all three stacked, warning bands and production-off shading, and live tag values streamed over Server-Sent Events. Users can mark each warning as a real or false alarm, export all feedback as CSV, and manage alarm limits (HH/PH/PL/LL) per tag, including bulk import from the DCS \"Print Parameter Setting\" PDF. Engineered the backend as a Node.js/Express API backed by PostgreSQL (feedback, alarm limits, hourly tag history) that pulls live process data from the Exaquantum historian and runs the Python detection pipeline on a schedule (full rebuild every hour, hourly refresh for the fastest model), pushing new results to open pages automatically. The detectors combine a rule-based drift monitor, a statistical model using Canonical Variate Analysis with Extreme Value Theory thresholds, Slow Feature Analysis confirmation and contribution-based root-cause analysis, and a robust health-score model with alarm lead-time evaluation.",
+  },
+  {
+    title: "Plant View",
+    images: ["plantview-1.png"],
+    tags: ["Label Studio", "OCR", "OpenCV", "Data Labelling"],
+    text: "Annotated and quality-checked 1,052 P&ID drawings in Label Studio, each containing approximately 400 objects, to build a text-recognition dataset. In each drawing, I labeled tag numbers, line numbers, document codes, equipment and instruments, and transcribed every region exactly as written on the drawing. Text outside these classes was marked Not_Identify or Not_Use. I edited only the human annotations and left the model's predictions untouched, so the two could still be compared. I made all edits through the Label Studio REST API with browser-side JavaScript and kept the previous version of each annotation, so any drawing could be restored. Labels were first matched against reference lists of instrument, equipment and DCS tags, then refined with rules agreed with the reviewer: plain instrument bubbles became instruments, circle-in-square DCS symbols became tag numbers, and title-block drawing numbers became document codes. I found missed instrument symbols with an OpenCV Hough circle detector and OCR, and checked each one visually before saving. The rules also corrected common OCR errors, such as \"F1\" read in place of \"FI\", and extended line-number boxes that had been left outside. Each revision round ended with a per-drawing report of changes and still-unidentified items, which the reviewer used to plan the next round. The PlantView OCR model was trained and run on a rented NVIDIA RTX 4090 GPU server from Hostinger.",
+  },
+  {
+    title: "Updating Data Dashboard",
+    images: ["pengkinian-1.png", "pengkinian-2.png"],
+    tags: ["Flask", "Tailwind CSS", "JavaScript", "Microsoft SSO"],
+    text: "Developed the frontend of HR Pengkinian Data, an internal web application for updating employee personal data. The site is now live in production and deployed on the company's server at hr-update.mcci-id.com. Built it as a Python Flask app with Jinja templates and Tailwind CSS, plus vanilla ES-module JavaScript that needs no build step. Employees sign in with Microsoft SSO and fill out a six-step form wizard: personal data, addresses, family, education, emergency contacts, and review & submit. Each step autosaves as a draft, so employees can stop and resume at any time. The form uses conditional fields based on marital status and searchable comboboxes for cascading province, city, district and village selection from the wilayah.id API. These fields fall back to free text when the API is unreachable. Employees can add multiple children, sorted by birth date, and upload documents (KTP, KK, marriage/divorce certificates, diplomas) by drag-and-drop with file previews. The final step shows a summary that compares the new data with the existing record. A status page tracks each request and highlights the sections HR returned for revision, along with HR's notes. Kept the form logic (steps, validation rules, summary building) in a separate pure-Python domain layer with its own tests. The frontend talks to the Fastify backend only through its REST API, forwarding the session cookie, and never handles Microsoft tokens. It also forwards CSRF tokens on every state-changing request and runs in production on Gunicorn behind nginx and Cloudflare Tunnel.",
+  },
+  {
     title: "TechCorp Handbook Assistant",
     images: ["techcorp.png"],
     video: "rag.mp4",
@@ -149,7 +173,7 @@ export const projects = [
     title: "Machine Learning Optimization on Social Media Sentiment Data for Data Balancing Using N-Gram",
     images: ["ngram-1.png", "ngram-2.png"],
     tags: ["NLP", "SVM", "XGBoost", "Random Forest"],
-    text: "Developed a social media sentiment analysis system using Machine Learning and Natural Language Processing (NLP) techniques for sentiment classification. Compared INSET-based automatic labeling with manual labeling and selected manual labeling for its higher accuracy and reliability, then applied N-Gram-based data balancing to improve minority-class representation. Built and evaluated SVM, XGBoost, and Random Forest classifiers, with SVM achieving the best performance at 86% accuracy on balanced data. Evaluated model performance using Confusion Matrix, ROC Curve, and AUC analysis.",
+    text: "Developed a social media sentiment analysis system using Machine Learning and Natural Language Processing (NLP) techniques for sentiment classification. Compared INSET-based automatic labeling with manual labeling and selected manual labeling for its higher accuracy and reliability, then applied N-Gram-based data balancing to improve minority-class representation. Built and evaluated SVM, XGBoost, and Random Forest classifiers using Scikit-learn, with SVM achieving the best performance at 86% accuracy on balanced data. Evaluated model performance using Confusion Matrix, ROC Curve, and AUC analysis.",
   },
   {
     title: "LLM Chatbot",
@@ -167,8 +191,8 @@ export const projects = [
   {
     title: "Mask Detection",
     images: ["mask-1.png", "mask-2.png", "mask-3.png", "mask-4.png", "mask-5.png"],
-    tags: ["Computer Vision", "Haar Cascade", "Python"],
-    text: "Developed a computer vision system for face and facial feature detection using Python and image processing techniques. Implemented grayscale image preprocessing and Haar Cascade-based face detection using detectMultiScale, followed by eye and nose feature extraction within the detected face Region of Interest (ROI). Evaluated the system on 10 test samples with varying face counts, distances, and conditions, achieving 70% detection accuracy. Analyzed performance limitations related to small object detection and sensitivity to lighting conditions.",
+    tags: ["Computer Vision", "Haar Cascade", "OpenCV", "Python"],
+    text: "Developed a face and facial feature detection system in a three-person team using Python and OpenCV. Implemented grayscale conversion with the weighted formula 0.299R + 0.587G + 0.114B and Haar Cascade-based face detection using detectMultiScale, followed by eye and nose detection within the face Region of Interest (ROI). Evaluated the system on 10 test samples, including close, distant, and multi-face images, achieving 70% detection accuracy, and analyzed its limitations, such as small nose regions and sensitivity to lighting conditions.",
   },
   {
     title: "SIMENAK",
