@@ -229,6 +229,14 @@ h1 .line > span { display: inline-block; }
 .slides { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 6px; width: 100%; height: 100%; }
 .slides img, .shot video { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .shot.clip { padding: 0; background: #000; }
+/* laptop mockup with the demo video playing on its screen */
+.device { position: relative; display: block; width: 100%; }
+.shot .device { top: 50%; translate: 0 -50%; transition: scale .7s cubic-bezier(.16, 1, .3, 1); }
+.device > img:first-child { display: block; width: 100%; height: auto; max-height: none; }
+.device .screen { position: absolute; overflow: hidden; }
+.device .screen video { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: top; background: #000; }
+.project:hover .shot .device :is(img, video) { scale: none; }
+.project:hover .shot .device { scale: 1.04; }
 
 .fan { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.6rem; }
 .fan button { position: relative; width: min(200px, 100%); aspect-ratio: 4 / 3; padding: 4px; border: 1px solid var(--line); background: var(--solid); overflow: hidden; transition: border-color .25s; }

@@ -99,10 +99,22 @@ function Clip({ name, poster }) {
   return <video ref={ref} src={video(name)} poster={poster} muted loop playsInline preload="none" />
 }
 
+// A device mockup image with its content (a demo video) laid over the screen area.
+function Device({ project, children }) {
+  const [left, top, width, height] = project.screen
+  return (
+    <span className="device">
+      <img src={img(project.images[0])} alt="" loading="lazy" />
+      <span className="screen" style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` }}>{children}</span>
+    </span>
+  )
+}
+
 // A project's demo video, or all of its screenshots side by side in one frame.
 function Slides({ project }) {
   const { images } = project
   const cols = Math.min(images.length, 3)
+  if (project.screen) return <Device project={project}><Clip name={project.video} /></Device>
   if (project.video) return <Clip name={project.video} poster={img(images[0])} />
   return (
     <span className="slides" style={{ "--cols": cols, "--rows": Math.ceil(images.length / cols) }}>
@@ -435,7 +447,7 @@ export default function Home() {
           <div className="grid projects">
             {projects.map(p => (
               <article className="project reveal" key={p.title}>
-                <button type="button" className={p.video ? "shot clip" : "shot"} onClick={() => open(p)} aria-label={`Details: ${p.title}`}>
+                <button type="button" className={p.video && !p.screen ? "shot clip" : "shot"} onClick={() => open(p)} aria-label={`Details: ${p.title}`}>
                   <Slides project={p} />
                 </button>
                 <h3>{p.title}</h3>
@@ -500,7 +512,9 @@ export default function Home() {
         {detail && (
           <div>
             <button type="button" className="close" onClick={close} aria-label="Close">✕</button>
-            {detail.video
+            {detail.screen
+              ? <Device project={detail}><video src={video(detail.video)} controls autoPlay={!reducedMotion()} muted loop playsInline /></Device>
+              : detail.video
               ? <video src={video(detail.video)} poster={img(detail.images[0])} controls autoPlay={!reducedMotion()} muted loop playsInline />
               : (
                 <div className={detail.images.length > 1 ? "shots many" : "shots"}>
