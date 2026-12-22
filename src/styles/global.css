@@ -95,8 +95,8 @@ h2 { font-size: clamp(2.6rem, 7vw, 5.4rem); font-weight: 700; letter-spacing: -.
 .badge { display: inline-flex; align-items: center; gap: .7rem; padding: .4rem .9rem; border: 1px solid var(--line); background: var(--surface); font: 400 .7rem var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin-bottom: 1.6rem; }
 .badge::before, .live i { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); }
 h1 { font-size: clamp(3rem, 6.4vw, 6rem); font-weight: 700; letter-spacing: -.055em; line-height: .95; margin-bottom: 1.6rem; }
-h1 em { font: italic 500 1.08em var(--serif); letter-spacing: -.01em; padding-right: .08em; }
-h1 .hi { color: var(--amber); }
+h1 em { font-style: normal; }
+h1 em, h1 .line + .line { color: var(--amber); }
 h1 .line { display: block; overflow: hidden; padding-bottom: .06em; }
 h1 .line > span { display: inline-block; }
 

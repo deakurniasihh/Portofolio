@@ -344,7 +344,7 @@ export default function Home() {
           <div className="intro">
             <p className="badge">AI · Machine Learning · Software</p>
             <h1>
-              <span className="line"><span><span className="hi">Hi, I’m</span> <em>{first}</em></span></span>{" "}
+              <span className="line"><span>Hi, I’m <em>{first}</em></span></span>{" "}
               <span className="line"><span>{last}</span></span>
             </h1>
             <p className="lead">{profile.role}</p>
