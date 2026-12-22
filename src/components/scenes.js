@@ -6,10 +6,10 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 
 // Same palette as global.css
-const EMERALD = 0x10b981
-const MINT = 0x5eead4
-const SILVER = 0xd5dde5
-const ICE = 0xa5d8ff
+const EMERALD = 0xd8b77a
+const MINT = 0xdde4c3
+const SILVER = 0xece9e3
+const ICE = 0x9fadbb
 
 const isLight = () => document.documentElement.dataset.theme === "light"
 
@@ -60,14 +60,14 @@ function pointCloud(positions, colors, size, opacity) {
 function label(text) {
   const { ctx, texture } = canvasTexture(480, 88)
   const light = isLight()
-  ctx.fillStyle = light ? "rgba(255, 255, 255, 0.96)" : "rgba(6, 32, 26, 0.9)"
-  ctx.strokeStyle = light ? "#10b981" : "#d5dde5"
+  ctx.fillStyle = light ? "rgba(255, 255, 255, 0.96)" : "rgba(14, 15, 13, 0.9)"
+  ctx.strokeStyle = light ? "#9a6510" : "#ece9e3"
   ctx.lineWidth = 3
   ctx.beginPath()
   ctx.roundRect?.(4, 4, 472, 80, 40)
   ctx.fill()
   ctx.stroke()
-  ctx.fillStyle = light ? "#0a1f19" : "#f2fbf7"
+  ctx.fillStyle = light ? "#161614" : "#ece9e3"
   ctx.font = "600 36px Inter, system-ui, sans-serif"
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
@@ -113,8 +113,8 @@ function dragRotation(host) {
 // Hero: an "AI core" - gold crystal inside a breathing particle sphere and neural network.
 export function core(host, renderer) {
   const light = isLight()
-  const metal = light ? 0x94a3b8 : SILVER
-  const accent = light ? 0x059669 : MINT
+  const metal = light ? 0x8a877c : SILVER
+  const accent = light ? 0x4f5d24 : MINT
   const scene = new THREE.Scene()
   scene.environment = studio(renderer)
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
@@ -125,9 +125,9 @@ export function core(host, renderer) {
   // Soft halo behind everything
   const halo = canvasTexture(256, 256)
   const gradient = halo.ctx.createRadialGradient(128, 128, 0, 128, 128, 128)
-  gradient.addColorStop(0, "rgba(16, 185, 129, 0.55)")
-  gradient.addColorStop(0.5, "rgba(16, 185, 129, 0.12)")
-  gradient.addColorStop(1, "rgba(16, 185, 129, 0)")
+  gradient.addColorStop(0, "rgba(216, 183, 122, 0.55)")
+  gradient.addColorStop(0.5, "rgba(216, 183, 122, 0.12)")
+  gradient.addColorStop(1, "rgba(216, 183, 122, 0)")
   halo.ctx.fillStyle = gradient
   halo.ctx.fillRect(0, 0, 256, 256)
   const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo.texture, depthWrite: false, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending }))
@@ -136,7 +136,7 @@ export function core(host, renderer) {
 
   // Crystal
   const crystal = add(world, new THREE.IcosahedronGeometry(0.85, 0), new THREE.MeshStandardMaterial({
-    color: light ? 0x6ee7b7 : SILVER, metalness: light ? 0.55 : 0.95, roughness: 0.18, flatShading: true,
+    color: light ? 0xd6cfbd : SILVER, metalness: light ? 0.55 : 0.95, roughness: 0.18, flatShading: true,
   }))
   const cage = add(world, new THREE.IcosahedronGeometry(1.2, 1),
     new THREE.MeshBasicMaterial({ color: accent, wireframe: true, transparent: true, opacity: 0.22 }))
@@ -145,9 +145,9 @@ export function core(host, renderer) {
   const base = spherePoints(1500)
   const positions = new Float32Array(base.length * 3)
   const colors = new Float32Array(base.length * 3)
-  const low = new THREE.Color(light ? 0x047857 : EMERALD)
-  const mid = new THREE.Color(light ? 0x10b981 : MINT)
-  const high = new THREE.Color(light ? 0x0ea5e9 : SILVER)
+  const low = new THREE.Color(light ? 0x9a6510 : EMERALD)
+  const mid = new THREE.Color(light ? 0x4f5d24 : MINT)
+  const high = new THREE.Color(light ? 0x51606f : SILVER)
   const mixed = new THREE.Color()
   base.forEach((p, i) => {
     if (p.y < 0) mixed.lerpColors(low, mid, p.y + 1)
@@ -181,7 +181,7 @@ export function core(host, renderer) {
 
   // Signals travelling along the network
   const pulses = Array.from({ length: 22 }, (_, i) => ({
-    mesh: add(world, new THREE.SphereGeometry(0.05, 10, 8), glow(i % 3 ? metal : light ? 0x0284c7 : ICE)),
+    mesh: add(world, new THREE.SphereGeometry(0.05, 10, 8), glow(i % 3 ? metal : light ? 0x51606f : ICE)),
     edge: edges[(i * 29) % edges.length],
     offset: i / 22,
   }))
@@ -201,7 +201,7 @@ export function core(host, renderer) {
     return sprite
   })
 
-  scene.add(new THREE.HemisphereLight(0xd1fae5, 0x052e24, 1.5))
+  scene.add(new THREE.HemisphereLight(0xf6f4d4, 0x1a1b14, 1.5))
   const key = new THREE.DirectionalLight(0xffffff, 1.6)
   key.position.set(4, 5, 6)
   scene.add(key)
@@ -248,20 +248,20 @@ export function chip(host, renderer) {
   const controls = dragRotation(host)
 
   const silver = new THREE.MeshStandardMaterial({ color: SILVER, metalness: 0.92, roughness: 0.22 })
-  const dark = new THREE.MeshStandardMaterial({ color: 0x06231c, metalness: 0.6, roughness: 0.3 })
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1a1b17, metalness: 0.6, roughness: 0.3 })
 
   add(board, new RoundedBoxGeometry(2.6, 0.3, 2.6, 4, 0.1), silver)
   add(board, new RoundedBoxGeometry(2.2, 0.3, 2.2, 4, 0.1), dark, [0, 0.14, 0])
 
   const face = canvasTexture(512, 512)
   const ctx = face.ctx
-  ctx.strokeStyle = ctx.fillStyle = "#5eead4"
+  ctx.strokeStyle = ctx.fillStyle = "#dde4c3"
   ctx.lineWidth = 8
   ctx.strokeRect(40, 40, 432, 432)
   ctx.font = "800 220px Sora, system-ui, sans-serif"
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
-  ctx.shadowColor = "#10b981"
+  ctx.shadowColor = "#d8b77a"
   ctx.shadowBlur = 40
   ctx.fillText("AI", 256, 270)
   add(board, new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: face.texture, transparent: true }), [0, 0.3, 0])
@@ -289,7 +289,7 @@ export function chip(host, renderer) {
     }
   }
 
-  scene.add(new THREE.HemisphereLight(0xd1fae5, 0x052e24, 0.9))
+  scene.add(new THREE.HemisphereLight(0xf6f4d4, 0x1a1b14, 0.9))
   const key = new THREE.DirectionalLight(0xffffff, 1.5)
   key.position.set(3, 6, 4)
   scene.add(key)
@@ -330,7 +330,7 @@ export function chip(host, renderer) {
 export function stars() {
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100)
-  const palette = [0xffffff, MINT, SILVER, ICE, 0xa7f3d0].map(c => new THREE.Color(c))
+  const palette = [0xffffff, MINT, SILVER, ICE, 0xf6f4d4].map(c => new THREE.Color(c))
   const count = 1800
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
@@ -359,7 +359,7 @@ function logoTexture(name) {
     ctx.fillStyle = logos[name].color
     ctx.fill(new Path2D(logos[name].path))
   } else {
-    ctx.strokeStyle = "#04694f"
+    ctx.strokeStyle = "#4f5d24"
     ctx.lineWidth = 2
     ctx.lineCap = ctx.lineJoin = "round"
     ctx.stroke(new Path2D(lines[name]))
@@ -373,7 +373,7 @@ export function balls(host, renderer) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20)
   camera.position.z = 4.9
   const geometry = new THREE.SphereGeometry(1, 48, 48)
-  const material = new THREE.MeshStandardMaterial({ color: 0xeef3f8, metalness: 0.1, roughness: 0.55 })
+  const material = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, metalness: 0.1, roughness: 0.55 })
   const made = new Map()
   let seen = new Set()
   let time = 0
@@ -394,7 +394,7 @@ export function balls(host, renderer) {
         map: logoTexture(name), transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -5,
       }))
     ball.add(decal)
-    scene.add(ball, new THREE.HemisphereLight(0xffffff, isLight() ? 0xc3ced9 : 0x1d6b55, isLight() ? 2.5 : 2))
+    scene.add(ball, new THREE.HemisphereLight(0xffffff, isLight() ? 0xd6cfbd : 0x3a3d2e, isLight() ? 2.5 : 2))
     const key = new THREE.DirectionalLight(0xffffff, 1)
     key.position.set(1, 2, 3)
     const rim = new THREE.DirectionalLight(EMERALD, isLight() ? 0.25 : 1.1)

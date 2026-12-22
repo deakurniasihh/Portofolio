@@ -34,7 +34,7 @@ const Section = ({ id, eyebrow, title, children }) => (
   <section id={id} className="section">
     <div className="wrap">
       <header className="heading reveal">
-        <p className="eyebrow">{eyebrow}</p>
+        <p className="eyebrow"><span>[{String(nav.findIndex(n => n.toLowerCase() === id) + 1).padStart(2, "0")}]</span>{eyebrow}</p>
         <h2>{title}<span className="dot">.</span></h2>
       </header>
       {children}
@@ -71,7 +71,7 @@ function SkillBalls() {
                 <svg viewBox="0 0 24 24">
                   {logos[item]
                     ? <path d={logos[item].path} fill={logos[item].color} />
-                    : <path d={lines[item]} fill="none" stroke="#04694f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+                    : <path d={lines[item]} fill="none" stroke="#4f5d24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
                 </svg>
               </span>
               {item}
@@ -147,7 +147,7 @@ function VideoPortrait() {
       <div className="crt" aria-hidden="true" />
       <span className="osd rec" aria-hidden="true">● REC</span>
       <span className="osd mode" aria-hidden="true">{playing ? "PLAY ▶" : "PAUSE ❚❚"}</span>
-      <figcaption className="osd who">{profile.name}<small>// AI &amp; Machine Learning</small></figcaption>
+      <figcaption className="osd who">{profile.name}<small>{"// AI & Machine Learning"}</small></figcaption>
       <div className="player">
         <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause animation" : "Play animation"}>
           {playing ? "❚❚" : "▶"}
@@ -165,15 +165,23 @@ function ThemeToggle() {
   // gatsby-ssr.js has already set the theme on <html> before first paint.
   React.useEffect(() => setLight(document.documentElement.dataset.theme === "light"), [])
 
-  const toggle = () => {
+  const toggle = e => {
     const theme = light ? "dark" : "light"
-    document.documentElement.dataset.theme = theme
+    const apply = () => {
+      document.documentElement.dataset.theme = theme
+      setLight(!light)
+    }
     try {
       localStorage.setItem("theme", theme)
     } catch {
       // storage blocked: the choice lasts until reload
     }
-    setLight(!light)
+    if (!document.startViewTransition || reducedMotion()) return apply()
+    // the new theme grows as a circle out of the button
+    const root = document.documentElement.style
+    root.setProperty("--vx", `${e.clientX}px`)
+    root.setProperty("--vy", `${e.clientY}px`)
+    document.startViewTransition(apply)
   }
 
   return (
@@ -182,6 +190,57 @@ function ThemeToggle() {
     </button>
   )
 }
+
+// A ring that trails the mouse and swells over anything clickable. Mouse only; the real cursor stays.
+function Cursor() {
+  const ref = React.useRef(null)
+
+  React.useEffect(() => {
+    if (reducedMotion() || !window.matchMedia("(pointer: fine)").matches) return
+    const el = ref.current
+    let x = -100, y = -100, cx = x, cy = y, frame
+    const move = e => {
+      x = e.clientX
+      y = e.clientY
+      el.classList.add("on")
+      el.classList.toggle("hot", !!e.target.closest("a, button, input, textarea, .core-view, .globe"))
+    }
+    const hide = () => el.classList.remove("on")
+    const loop = () => {
+      cx += (x - cx) * 0.2
+      cy += (y - cy) * 0.2
+      el.style.transform = `translate(${cx}px, ${cy}px)`
+      frame = requestAnimationFrame(loop)
+    }
+    window.addEventListener("pointermove", move, { passive: true })
+    document.documentElement.addEventListener("pointerleave", hide)
+    loop()
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("pointermove", move)
+      document.documentElement.removeEventListener("pointerleave", hide)
+    }
+  }, [])
+
+  return <div ref={ref} className="cursor" aria-hidden="true" />
+}
+
+// Dea's local time, ticking once a minute; the server render shows a placeholder.
+function LocalTime() {
+  const [now, setNow] = React.useState("--:--")
+
+  React.useEffect(() => {
+    const format = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })
+    const tick = () => setNow(format.format(new Date()))
+    tick()
+    const timer = setInterval(tick, 30000)
+    return () => clearInterval(timer)
+  }, [])
+
+  return <span className="live"><i aria-hidden="true" />Local time {now} WIB · GMT+7</span>
+}
+
+const tickerItems = skills.flatMap(s => s.items)
 
 const contacts = [
   ["Email", profile.email, `mailto:${profile.email}`, "M4 6h16v12H4z M4 7l8 6 8-6"],
@@ -273,6 +332,8 @@ export default function Home() {
 
   return (
     <>
+      <div className="progress" aria-hidden="true" />
+      <Cursor />
       <Canvas3D scene="stars" className="starfield" />
       <div className="aurora" aria-hidden="true" />
       <Navbar />
@@ -282,7 +343,10 @@ export default function Home() {
           <div className="rail" aria-hidden="true" />
           <div className="intro">
             <p className="badge">AI · Machine Learning · Software</p>
-            <h1>Hi, I’m <span className="gradient">{first}</span><br />{last}</h1>
+            <h1>
+              <span className="line"><span>Hi, I’m <em>{first}</em></span></span>{" "}
+              <span className="line"><span>{last}</span></span>
+            </h1>
             <p className="lead">{profile.role}</p>
             <p className="tagline">“{profile.tagline}”</p>
             <div className="actions">
@@ -295,7 +359,17 @@ export default function Home() {
               <div><dt>Work roles</dt><dd>{experience.length}</dd></div>
             </dl>
           </div>
-          <Canvas3D scene="core" className="core-view" label="Rotating 3D AI core: Artificial Intelligence, Machine Learning, Deep Learning, Generative AI. Drag to turn it." />
+          <div className="hud">
+            <Canvas3D scene="core" className="core-view" label="Rotating 3D AI core: Artificial Intelligence, Machine Learning, Deep Learning, Generative AI. Drag to turn it." />
+            <span className="hud-tag tl" aria-hidden="true">SYS // AI-CORE</span>
+            <span className="hud-tag tr" aria-hidden="true"><i />Inference online</span>
+            <span className="hud-tag bl" aria-hidden="true">Drag to rotate ⟲</span>
+            <span className="hud-tag br" aria-hidden="true">Unit 01 · Rev {new Date().getFullYear()}</span>
+          </div>
+        </div>
+
+        <div className="ticker" aria-hidden="true">
+          <div>{[...tickerItems, ...tickerItems].map((t, i) => <span key={i}>{t}</span>)}</div>
         </div>
 
         <Section id="about" eyebrow="Introduction" title="Overview">
@@ -410,10 +484,15 @@ export default function Home() {
             <Canvas3D scene="chip" className="globe" label="3D AI processor chip with data flowing into it. Drag to turn it." />
           </div>
         </Section>
+
+        <div className="ticker big" aria-hidden="true">
+          <div>{Array.from({ length: 6 }, (_, i) => <span key={i}>Let’s build something</span>)}</div>
+        </div>
       </main>
 
       <footer>
         <span>© {new Date().getFullYear()} {profile.name}</span>
+        <LocalTime />
         <a href="#top">Back to top ↑</a>
       </footer>
 
@@ -442,10 +521,10 @@ export const Head = () => (
   <>
     <title>{`${profile.name} — Portfolio`}</title>
     <meta name="description" content={`${profile.name}: ${profile.role}.`} />
-    <meta name="theme-color" content="#04100f" />
+    <meta name="theme-color" content="#0e0f0d" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap"
     />
   </>
 )
