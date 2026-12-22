@@ -22,11 +22,12 @@ export const experience = [
     company: "PT Merak Chemicals Indonesia",
     photos: ["merak-1.jpg", "merak-2.jpg", "merak-3.jpg", "merak-4.jpg", "merak-5.jpg", "merak-6.jpg"],
     points: [
-      "Led the Early Detection project as Project Manager, an AI-based early warning system that identifies signs of equipment abnormality from plant process data before they lead to failure, coordinating with the business owners (Maintenance Manager and Process Supervisor) and the Instrument Manager to define requirements, align priorities, and keep delivery on schedule.",
-      "Trained the AI model for the Early Detection project, working closely with maintenance, process, and instrumentation teams to translate their operational knowledge into labels and thresholds for the model.",
-      "Developed the front end of an internal AI chatbot that helps employees find information through natural conversation, and evaluated its responses for accuracy and relevance to guide further improvements.",
-      "Built the front end of the Data Updating application, a web-based tool that allows users to update operational data through a structured interface, replacing manual updates and keeping records accurate and current.",
-      "Performed data labelling for PlantView, a computer vision project for visual plant monitoring, preparing the training dataset used to develop its detection model.",
+      "Selected for the National Internship Program (MagangHub) by the Ministry of Manpower (Kemnaker), Batch 2 of Cohort II 2026, as one of approximately 41,000 participants chosen from more than 350,000 eligible applicants nationwide.",
+      "Led the Early Detection project as Project Manager, an AI-based early warning system implemented across 20,000+ equipment and 10,000+ tags that tracks equipment condition throughout the plant and detects abnormal patterns in process data before they lead to failure, helping extend equipment lifetime, while coordinating requirements, priorities, and timelines with the business owners (Process Engineering Supervisor, Production Manager, and Instrument Supervisor).",
+      "Developed the statistical model for the Early Detection project to distinguish anomalous from normal equipment conditions, translating operational knowledge from the process, production, and instrumentation teams into labels and thresholds, with the model validated by the business owners.",
+      "Developed Chatbot HRDX, an internal AI-powered HR assistant using two large language models, a closed-source model (Claude) and an open-source model (Qwen), and evaluated the reliability of their responses through 748 test cases to guide further improvements.",
+      "Developed the frontend of HR Pengkinian Data, an internal web application for updating employee personal data that is now live in production on the company server.",
+      "Served as Labelling Engineer for PlantView OCR, labelling 1,052 P&ID documents in Label Studio, each containing approximately 400 objects across tag numbers, line numbers, document codes, equipment, and instruments, to build the training dataset for P&ID digitalization.",
     ],
   },
   {
